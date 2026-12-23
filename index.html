@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوقي | إعلانات البيع والشراء</title>
+<style>
+:root{--ink:#172033;--muted:#718096;--brand:#176b55;--bg:#f4f6f8;--line:#e7ebef}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1150px;margin:auto;padding:14px 18px}.top{display:flex;align-items:center;gap:18px;justify-content:space-between}
+.logo{font-size:25px;font-weight:900;color:var(--brand)}.search{flex:1;display:flex;gap:8px}.search input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+button,.btn{border:0;border-radius:10px;padding:12px 17px;background:var(--brand);color:white;font-weight:bold;cursor:pointer;font-size:14px}
+button.secondary{background:#edf4f1;color:var(--brand)}.hero{background:linear-gradient(120deg,#123e36,#218568);color:#fff;border-radius:18px;padding:30px;margin:22px 0}
+.hero h1{margin:0 0 8px;font-size:30px}.hero p{margin:0;color:#e1f2ec}
+.categories{display:flex;gap:10px;overflow:auto;padding:4px 0 18px}.cat{white-space:nowrap;background:#fff;border:1px solid var(--line);padding:12px 17px;border-radius:12px;cursor:pointer}.cat.active{background:#e4f1ec;border-color:#9ccbb9;color:var(--brand);font-weight:bold}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 14px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}.card img{width:100%;height:165px;object-fit:cover;background:#e9eef0}.cardbody{padding:12px}.price{font-size:19px;font-weight:900;color:var(--brand);margin:8px 0}.desc{font-size:13px;color:var(--muted);line-height:1.6;min-height:38px}.meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;margin-top:10px}
+.empty{padding:35px;text-align:center;background:white;border-radius:14px;color:var(--muted);grid-column:1/-1}
+footer{margin-top:40px;background:#172b29;color:#dce9e5;padding:24px;text-align:center}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:center;justify-content:center;padding:15px}.panel{background:#fff;width:min(600px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:22px}.panel h2{margin-top:0}
+form{display:grid;gap:12px}label{font-size:13px;font-weight:bold}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit}textarea{min-height:90px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:var(--muted);line-height:1.7}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.close{background:#eef1f3;color:#263238}.check{display:flex;gap:9px;align-items:flex-start;font-weight:normal}.check input{width:auto;margin-top:3px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.top{flex-wrap:wrap}.search{order:3;flex-basis:100%}.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:24px}.card img{height:130px}.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="wrap top"><div class="logo">سوقي <small style="font-size:11px;color:#718096">SOUQI</small></div>
+<div class="search"><input id="search" placeholder="ابحث عن سيارة، جوال، أثاث..."><button onclick="render()">بحث</button></div>
+<button onclick="openModal('account')">حسابي</button><button onclick="newAd()">＋ أضف إعلانك</button></div></header>
+<main class="wrap">
+<section class="hero"><h1>بيع واشتري بكل سهولة</h1><p>اعرض منتجاتك واكتشف إعلانات جديدة من حولك.</p></section>
+<div class="categories" id="categories"></div>
+<div class="section-head"><h2>أحدث الإعلانات</h2><span id="count" class="hint"></span></div>
+<div class="grid" id="ads"></div>
+</main>
+<footer>للتواصل والاستفسارات: <b dir="ltr">0572195502</b><p class="hint">سوقي منصة إعلانات مبوبة تجريبية. تحقّق من المنتج والبائع قبل إتمام أي عملية.</p></footer>
+
+<div class="modal" id="account"><div class="panel"><h2>إنشاء حساب / تسجيل الدخول</h2>
+<p class="hint">هذه نسخة تجريبية تحفظ بياناتها على هذا الجهاز فقط، ولا توفر حسابات آمنة أو مزامنة بين المستخدمين.</p>
+<form onsubmit="register(event)"><label>اسم المستخدم<input id="username" required maxlength="30"></label><label>رقم الجوال<input id="phone" required inputmode="tel" placeholder="05xxxxxxxx"></label>
+<label class="check"><input type="checkbox" id="agree" required><span>أوافق على شروط الاستخدام، وأتعهد بسداد عمولة المنصة المتفق عليها بنسبة 1% من قيمة المنتج عند إتمام عملية البيع. تُحدد آلية إثبات البيع والسداد والاستثناءات في شروط مكتوبة واضحة.</span></label>
+<div class="actions"><button type="button" class="close" onclick="closeModal('account')">إلغاء</button><button>متابعة</button></div></form></div></div>
+
+<div class="modal" id="post"><div class="panel"><h2>نشر إعلان جديد</h2><form onsubmit="publish(event)">
+<label>عنوان المنتج<input id="title" required maxlength="70" placeholder="مثال: آيفون 15 برو"></label>
+<div class="row"><label>السعر بالريال<input id="price" type="number" min="0" required></label><label>القسم<select id="category"><option>سيارات</option><option>إلكترونيات</option><option>عقارات</option><option>أثاث</option><option>أجهزة وألعاب</option><option>ملابس وإكسسوارات</option><option>أخرى</option></select></label></div>
+<label>الوصف<textarea id="description" required maxlength="600" placeholder="اكتب تفاصيل المنتج وحالته..."></textarea></label>
+<label>صور المنتج<input id="photo" type="file" accept="image/*" multiple></label>
+<label>رقم تواصل البائع<input id="sellerPhone" inputmode="tel" required placeholder="05xxxxxxxx"></label>
+<p class="hint">لا تنشر معلومات شخصية حساسة أو صوراً لا تملك حق استخدامها.</p>
+<div class="actions"><button type="button" class="close" onclick="closeModal('post')">إلغاء</button><button>نشر الإعلان</button></div></form></div></div>
+<script>
+const cats=['الكل','سيارات','إلكترونيات','عقارات','أثاث','أجهزة وألعاب','ملابس وإكسسوارات','أخرى'];
+let active='الكل', user=JSON.parse(localStorage.getItem('souqiUser')||'null');
+let ads=JSON.parse(localStorage.getItem('souqiAds')||'[]');
+const sample=[
+{title:'سيارة للبيع - مثال تجريبي',price:35000,category:'سيارات',description:'إعلان تجريبي. أضف إعلانك لعرض منتجك.',phone:'0572195502',image:'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700'},
+{title:'هاتف ذكي - مثال تجريبي',price:1800,category:'إلكترونيات',description:'جهاز بحالة ممتازة - هذا مثال للعرض فقط.',phone:'0572195502',image:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700'}
+];
+function save(){localStorage.setItem('souqiAds',JSON.stringify(ads))}
+function openModal(id){document.getElementById(id).style.display='flex'}
+function closeModal(id){document.getElementById(id).style.display='none'}
+function drawCats(){document.getElementById('categories').innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" onclick="active='${c}';drawCats();render()">${c}</button>`).join('')}
+function render(){let q=document.getElementById('search').value.trim().toLowerCase();let list=ads.filter(a=>(active==='الكل'||a.category===active)&&(`${a.title} ${a.description} ${a.category}`).toLowerCase().includes(q));
+document.getElementById('count').textContent=list.length+' إعلان';
+document.getElementById('ads').innerHTML=list.length?list.map(a=>`<article class="card"><img src="${a.image||'https://placehold.co/600x400?text=Souqi'}" alt=""><div class="cardbody"><b>${esc(a.title)}</b><div class="price">${Number(a.price).toLocaleString('ar-SA')} ر.س</div><div class="desc">${esc(a.description)}</div><div class="meta"><span>${esc(a.category)}</span><a href="https://wa.me/966${String(a.phone).replace(/^0/,'')}" target="_blank" rel="noopener">تواصل مع البائع</a></div></div></article>`).join(''):'<div class="empty">ما فيه إعلانات هنا حالياً. كن أول من يضيف إعلاناً!</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function register(e){e.preventDefault();user={name:username.value,phone:phone.value,agreed:true};localStorage.setItem('souqiUser',JSON.stringify(user));closeModal('account');alert('تم إنشاء حساب تجريبي على هذا الجهاز.')}
+function newAd(){if(!user){openModal('account');return}openModal('post')}
+async function publish(e){e.preventDefault();let files=[...photo.files].slice(0,5),image='';if(files[0])image=await new Promise(resolve=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(files[0])});
+ads.unshift({title:title.value,price:price.value,category:category.value,description:description.value,phone:sellerPhone.value,image});save();e.target.reset();closeModal('post');render();alert('تمت إضافة الإعلان على هذا الجهاز.')}
+drawCats();render();
+</script></body></html>
